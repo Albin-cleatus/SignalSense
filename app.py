@@ -1,40 +1,12 @@
-import numpy as np
 import matplotlib.pyplot as plt
-from scipy import signal
 import streamlit as st
 
-# --- Signal Processing Functions ---
-def generate_signal(frequency, amplitude, duration, sample_rate):
-    """Generates a clean sine wave."""
-    time = np.linspace(0, duration, int(sample_rate * duration), endpoint=False)
-    return time, amplitude * np.sin(2 * np.pi * frequency * time)
-
-def add_noise(signal_input, noise_level):
-    """Adds white Gaussian noise to a signal."""
-    noise = noise_level * np.random.randn(len(signal_input))
-    return signal_input + noise
-
-def apply_lowpass_filter(signal_input, cutoff_freq, sample_rate, order=4):
-    """Applies a Butterworth low-pass filter to the signal."""
-    nyquist = 0.5 * sample_rate
-    if cutoff_freq >= nyquist:
-        raise ValueError("Cutoff frequency must be below Nyquist frequency.")
-    normal_cutoff = cutoff_freq / nyquist
-    b, a = signal.butter(order, normal_cutoff, btype='low', analog=False)
-    return signal.filtfilt(b, a, signal_input)
-
-def compute_fft(signal_input, sample_rate):
-    """Computes FFT and returns frequency and magnitude arrays."""
-    N = len(signal_input)
-    T = 1.0 / sample_rate
-    yf = np.fft.fft(signal_input)
-    xf = np.fft.fftfreq(N, T)[:N // 2]
-    return xf, 2.0 / N * np.abs(yf[0:N // 2])
+from dsp import generate_signal, add_noise, apply_lowpass_filter, compute_fft
 
 # --- Streamlit App ---
 st.set_page_config(layout="wide", page_title="SignalSense: Signal Simulation & Filtering")
 st.title(" SignalSense: Signal Simulation & Filtering")
-st.markdown("Simulate, add noise, filter, and visualize signals in real-time!")
+st.markdown("Simulate, add noise, filter, and visualize synthetic signals interactively.")
 
 # Footer credit
 
@@ -49,7 +21,7 @@ st.sidebar.header("Noise Parameters")
 noise_level = st.sidebar.slider("Noise Level", 0.0, 2.0, 0.5, 0.1)
 
 st.sidebar.header("Filter Parameters")
-cutoff_freq = st.sidebar.slider("Filter Cutoff Frequency (Hz)", 1, 100, 10)
+cutoff_freq = st.sidebar.slider("Filter Cutoff Frequency (Hz)", 1, min(100, (sample_rate - 1) // 2), 10)
 filter_order = st.sidebar.slider("Filter Order", 1, 10, 4)
 
 # --- Generate & Visualise ---
@@ -93,6 +65,7 @@ if st.sidebar.button("Generate & Process Signal"):
 
         plt.tight_layout()
         st.pyplot(fig)
+        plt.close(fig)
 
     except ValueError as ve:
         st.error(f"❌ Error: {ve}")
