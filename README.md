@@ -15,7 +15,7 @@ Interactive digital signal processing (DSP) demonstration built with Python, Sci
 
 `Signal generation → Noise injection → Butterworth low-pass filter → Time-domain and FFT visualization`
 
-The application uses `scipy.signal.butter` and `scipy.signal.filtfilt` for offline zero-phase filtering, and `numpy.fft` for frequency analysis. This is a software demonstration, not a real-time embedded or RTL implementation.
+The application uses `scipy.signal.butter` and `scipy.signal.sosfiltfilt` (second-order sections) for offline zero-phase filtering, and `numpy.fft.rfft` for frequency analysis. This is a software demonstration, not a real-time embedded or RTL implementation.
 
 ## Run locally
 
@@ -32,7 +32,10 @@ On Windows PowerShell, activate the environment with `.venv\Scripts\Activate.ps1
 
 ## Repository contents
 
-- `app.py` — signal generation, filtering, FFT computation and Streamlit interface.
+- `app.py` — Streamlit interface.
+- `dsp.py` — reusable DSP functions.
+- `signal_sense.py` — legacy application entry point.
+- `tests/test_dsp.py` — numerical regression tests.
 - `requirements.txt` — Python dependencies.
 
 ## Limitations
@@ -42,3 +45,11 @@ The demonstration uses synthetic signals. The filter cutoff must be below the Ny
 ## Author
 
 Albin Cleatus
+
+## Verification
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+The single-sided spectrum includes DC and the Nyquist bin (for even-length inputs), with correct amplitude scaling. The low-pass filter uses numerically stable second-order sections. The hosted demo is independent of local test results.
