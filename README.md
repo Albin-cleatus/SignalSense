@@ -1,35 +1,44 @@
-# 🌟 SignalSense
-## Live Demo 🚀
-[![Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://signalsense.streamlit.app)
-## Project Overview
+# SignalSense
 
-SignalSense is a Python desktop/web application that allows users to simulate various real-world signals, introduce noise to mimic interference, and then effectively clean these signals using digital filters. The application provides intuitive visualizations (time-domain and frequency-domain plots) to demonstrate the signal's state at each stage (raw, noisy, and filtered).
+Interactive digital signal processing (DSP) demonstration built with Python, SciPy and Streamlit.
 
-This project showcases core concepts in digital signal processing (DSP) and interactive application development.
+[Live demo](https://signalsense.streamlit.app)
 
-## ✨ Features
+## What it demonstrates
 
-* **Signal Generation:** Create clean sine waves with adjustable frequency, amplitude, and duration.
-* **Noise Injection:** Add white noise to signals to simulate real-world interference.
-* **Digital Filtering:** Apply a Butterworth low-pass filter to clean noisy signals, with configurable cutoff frequency and filter order.
-* **Interactive Visualization:**
-    * Real-time plots displaying the clean, noisy, and filtered signals in the time domain.
-    * Frequency spectrum (FFT) plots for all three signal states, highlighting frequency content.
-* **User-Friendly Interface:** Built with Streamlit for an interactive web-based experience with adjustable parameters via sliders.
+- Sine-wave generation with configurable amplitude, frequency, duration and sample rate.
+- Additive white Gaussian noise simulation.
+- Butterworth low-pass filtering with configurable cutoff and order.
+- Time-domain comparison and FFT magnitude spectra of clean, noisy and filtered signals.
 
-## 🚀 How to Run
+## Signal processing pipeline
 
-### Prerequisites
+`Signal generation → Noise injection → Butterworth low-pass filter → Time-domain and FFT visualization`
 
-Make sure you have Python 3.x installed on your system. You will also need the following Python libraries:
+The application uses `scipy.signal.butter` and `scipy.signal.filtfilt` for offline zero-phase filtering, and `numpy.fft` for frequency analysis. This is a software demonstration, not a real-time embedded or RTL implementation.
 
-* `numpy`
-* `scipy`
-* `matplotlib`
-* `streamlit`
-
-You can install them using pip:
+## Run locally
 
 ```bash
-pip install numpy scipy matplotlib streamlit
-# Done by Albin Cleatus
+git clone https://github.com/Albin-cleatus/SignalSense.git
+cd SignalSense
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+streamlit run app.py
+```
+
+On Windows PowerShell, activate the environment with `.venv\Scripts\Activate.ps1` instead.
+
+## Repository contents
+
+- `app.py` — signal generation, filtering, FFT computation and Streamlit interface.
+- `requirements.txt` — Python dependencies.
+
+## Limitations
+
+The demonstration uses synthetic signals. The filter cutoff must be below the Nyquist frequency. No hardware implementation or measured hardware performance is claimed.
+
+## Author
+
+Albin Cleatus
