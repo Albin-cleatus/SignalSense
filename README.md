@@ -30,6 +30,12 @@ streamlit run app.py
 
 On Windows PowerShell, activate the environment with `.venv\Scripts\Activate.ps1` instead.
 
+## Example demonstration
+
+Set the signal frequency to 5 Hz, amplitude to 1, duration to 2 seconds, sample rate to 1000 Hz, noise level to 0.5, filter cutoff to 10 Hz and filter order to 4. Select **Generate & Process Signal**. The clean spectrum should show a peak at 5 Hz; filtering should reduce much of the higher-frequency noise while retaining the low-frequency tone. Exact noisy traces vary because each run generates fresh random noise.
+
+Both the signal frequency and filter cutoff must be strictly below half the sample rate. For example, at 100 Hz sampling, a 50 Hz input is rejected; choose 49 Hz or lower, or increase the sample rate. The filter is applied offline in both directions, so it is not a causal real-time filter.
+
 ## Repository contents
 
 - `app.py` — Streamlit interface.
