@@ -22,3 +22,23 @@ class DSPTests(unittest.TestCase):
 
     def test_zero_noise(self):
         np.testing.assert_array_equal(add_noise(np.ones(10), 0), np.ones(10))
+
+    def test_app_nyquist_controls(self):
+        from pathlib import Path
+        from streamlit.testing.v1 import AppTest
+
+        app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "app.py"))
+        app.run()
+        self.assertEqual(len(app.exception), 0)
+        app.slider(key="signal_frequency").set_value(50)
+        app.slider(key="cutoff_frequency").set_value(100)
+        app.run()
+        next(s for s in app.slider if s.label == "Sample Rate (Hz)").set_value(100)
+        app.run()
+        self.assertEqual(len(app.exception), 0)
+        for key in ("signal_frequency", "cutoff_frequency"):
+            self.assertLess(app.slider(key=key).value, 50)
+            self.assertEqual(app.slider(key=key).max, 49)
+        app.button[0].click().run()
+        self.assertEqual(len(app.exception), 0)
+        self.assertEqual(len(app.error), 0)

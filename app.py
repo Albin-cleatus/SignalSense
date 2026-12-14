@@ -12,16 +12,22 @@ st.markdown("Simulate, add noise, filter, and visualize synthetic signals intera
 
 # --- Sidebar Controls ---
 st.sidebar.header("Signal Parameters")
-signal_freq = st.sidebar.slider("Signal Frequency (Hz)", 1, 50, 5)
+sample_rate = st.sidebar.slider("Sample Rate (Hz)", 100, 5000, 1000, 100)
+max_signal_freq = min(50, (sample_rate - 1) // 2)
+if st.session_state.get("signal_frequency", 5) > max_signal_freq:
+    st.session_state["signal_frequency"] = max_signal_freq
+signal_freq = st.sidebar.slider("Signal Frequency (Hz)", 1, max_signal_freq, 5, key="signal_frequency")
 signal_amp = st.sidebar.slider("Signal Amplitude", 0.1, 5.0, 1.0, 0.1)
 duration = st.sidebar.slider("Duration (seconds)", 0.5, 5.0, 2.0, 0.5)
-sample_rate = st.sidebar.slider("Sample Rate (Hz)", 100, 5000, 1000, 100)
 
 st.sidebar.header("Noise Parameters")
 noise_level = st.sidebar.slider("Noise Level", 0.0, 2.0, 0.5, 0.1)
 
 st.sidebar.header("Filter Parameters")
-cutoff_freq = st.sidebar.slider("Filter Cutoff Frequency (Hz)", 1, min(100, (sample_rate - 1) // 2), 10)
+max_cutoff_freq = min(100, (sample_rate - 1) // 2)
+if st.session_state.get("cutoff_frequency", 10) > max_cutoff_freq:
+    st.session_state["cutoff_frequency"] = max_cutoff_freq
+cutoff_freq = st.sidebar.slider("Filter Cutoff Frequency (Hz)", 1, max_cutoff_freq, 10, key="cutoff_frequency")
 filter_order = st.sidebar.slider("Filter Order", 1, 10, 4)
 
 # --- Generate & Visualise ---
@@ -44,7 +50,7 @@ if st.sidebar.button("Generate & Process Signal"):
         axs[0, 0].legend(); axs[0, 0].grid(True)
 
         axs[0, 1].plot(xf_clean, yf_clean, color='blue')
-        axs[0, 1].set(title='Clean Signal (FFT)', xlabel='Frequency [Hz]', ylabel='Magnitude', xlim=(0, 2 * signal_freq + 5), ylim=(0, signal_amp * 1.2))
+        axs[0, 1].set(title='Clean Signal (FFT)', xlabel='Frequency [Hz]', ylabel='Magnitude', xlim=(0, min(sample_rate / 2, 2 * signal_freq + 5)), ylim=(0, signal_amp * 1.2))
         axs[0, 1].grid(True)
 
         axs[1, 0].plot(time_vec, noisy, label='Noisy', color='red', alpha=0.7)
@@ -52,7 +58,7 @@ if st.sidebar.button("Generate & Process Signal"):
         axs[1, 0].legend(); axs[1, 0].grid(True)
 
         axs[1, 1].plot(xf_noisy, yf_noisy, color='red', alpha=0.7)
-        axs[1, 1].set(title='Noisy Signal (FFT)', xlabel='Frequency [Hz]', ylabel='Magnitude', xlim=(0, 2 * signal_freq + 5))
+        axs[1, 1].set(title='Noisy Signal (FFT)', xlabel='Frequency [Hz]', ylabel='Magnitude', xlim=(0, min(sample_rate / 2, 2 * signal_freq + 5)))
         axs[1, 1].grid(True)
 
         axs[2, 0].plot(time_vec, filtered, label='Filtered', color='green')
@@ -60,7 +66,7 @@ if st.sidebar.button("Generate & Process Signal"):
         axs[2, 0].legend(); axs[2, 0].grid(True)
 
         axs[2, 1].plot(xf_filtered, yf_filtered, color='green')
-        axs[2, 1].set(title='Filtered Signal (FFT)', xlabel='Frequency [Hz]', ylabel='Magnitude', xlim=(0, 2 * signal_freq + 5), ylim=(0, signal_amp * 1.2))
+        axs[2, 1].set(title='Filtered Signal (FFT)', xlabel='Frequency [Hz]', ylabel='Magnitude', xlim=(0, min(sample_rate / 2, 2 * signal_freq + 5)), ylim=(0, signal_amp * 1.2))
         axs[2, 1].grid(True)
 
         plt.tight_layout()
