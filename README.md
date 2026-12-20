@@ -1,5 +1,7 @@
 # SignalSense
 
+[![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![Python checks](https://github.com/Albin-cleatus/SignalSense/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Albin-cleatus/SignalSense/actions/workflows/ci.yml)
+
 Interactive digital signal processing (DSP) demonstration built with Python, SciPy and Streamlit.
 
 [Live demo](https://signalsense.streamlit.app)
@@ -59,3 +61,9 @@ python -m unittest discover -s tests -v
 ```
 
 The single-sided spectrum includes DC and the Nyquist bin (for even-length inputs), with correct amplitude scaling. The low-pass filter uses numerically stable second-order sections. The hosted demo is independent of local test results.
+
+## Maintenance and licensing
+
+[Contributing](CONTRIBUTING.md) · [Roadmap](ROADMAP.md) · [Security reporting](SECURITY.md) · [MIT license](LICENSE) · [Provenance](NOTICE.md)
+
+Original repository material is licensed under MIT; external dependencies retain their respective terms. The primary maintainer is Albin Cleatus. Report actual defects with reproducible evidence.

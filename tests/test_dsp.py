@@ -42,3 +42,16 @@ class DSPTests(unittest.TestCase):
         app.button[0].click().run()
         self.assertEqual(len(app.exception), 0)
         self.assertEqual(len(app.error), 0)
+
+    def test_fft_odd_length_amplitude(self):
+        n = 101
+        t = np.arange(n) / n
+        f, a = compute_fft(np.sin(2 * np.pi * 12 * t), n)
+        self.assertEqual(f[np.argmax(a)], 12)
+        self.assertAlmostEqual(a[12], 1.0)
+
+    def test_seeded_noise_is_reproducible(self):
+        x = np.ones(20)
+        a = add_noise(x, 0.5, np.random.default_rng(42))
+        b = add_noise(x, 0.5, np.random.default_rng(42))
+        np.testing.assert_array_equal(a, b)
