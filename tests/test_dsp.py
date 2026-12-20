@@ -23,6 +23,18 @@ class DSPTests(unittest.TestCase):
     def test_zero_noise(self):
         np.testing.assert_array_equal(add_noise(np.ones(10), 0), np.ones(10))
 
+    def test_binary_signal_samples(self):
+        # Boolean samples represent the usual numerical levels 0 and 1.
+        binary = np.arange(100) % 2 == 0
+        real = binary.astype(float)
+        np.testing.assert_array_equal(add_noise(binary, 0), real)
+        frequency, magnitude = compute_fft(binary, 100)
+        expected_frequency, expected_magnitude = compute_fft(real, 100)
+        np.testing.assert_array_equal(frequency, expected_frequency)
+        np.testing.assert_array_equal(magnitude, expected_magnitude)
+        np.testing.assert_allclose(apply_lowpass_filter(binary, 10, 100),
+                                   apply_lowpass_filter(real, 10, 100))
+
     def test_app_nyquist_controls(self):
         from pathlib import Path
         from streamlit.testing.v1 import AppTest
