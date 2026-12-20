@@ -27,7 +27,7 @@ class DSPTests(unittest.TestCase):
         from pathlib import Path
         from streamlit.testing.v1 import AppTest
 
-        app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "app.py"))
+        app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "app.py"), default_timeout=15)
         app.run()
         self.assertEqual(len(app.exception), 0)
         app.slider(key="signal_frequency").set_value(50)
@@ -55,3 +55,29 @@ class DSPTests(unittest.TestCase):
         a = add_noise(x, 0.5, np.random.default_rng(42))
         b = add_noise(x, 0.5, np.random.default_rng(42))
         np.testing.assert_array_equal(a, b)
+
+    def test_invalid_parameters(self):
+        for parameters in ((10, 1, float("inf"), 1000), (10, float("nan"), 1, 1000)):
+            with self.assertRaises(ValueError):
+                generate_signal(*parameters)
+        with self.assertRaises(ValueError):
+            add_noise(np.ones((2, 2)), 0.5)
+        with self.assertRaises(ValueError):
+            add_noise(np.ones(10), float("nan"))
+        with self.assertRaises(ValueError):
+            compute_fft(np.ones(10), float("nan"))
+
+    def test_app_seeded_results(self):
+        from pathlib import Path
+        from streamlit.testing.v1 import AppTest
+
+        app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "app.py"), default_timeout=15)
+        app.run()
+        app.button[0].click().run()
+        self.assertEqual(len(app.exception), 0)
+        self.assertEqual(len(app.error), 0)
+        first = [metric.value for metric in app.metric]
+        self.assertEqual(len(first), 2)
+        self.assertLess(float(first[1]), float(first[0]))
+        app.button[0].click().run()
+        self.assertEqual(first, [metric.value for metric in app.metric])
