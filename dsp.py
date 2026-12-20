@@ -5,9 +5,9 @@ from scipy import signal
 
 def _real_samples(signal_input):
     samples = np.asarray(signal_input)
+    # Accept boolean (binary), integer and floating-point real samples.
     if (samples.ndim != 1 or not samples.size
-            or not np.issubdtype(samples.dtype, np.number)
-            or np.iscomplexobj(samples) or not np.all(np.isfinite(samples))):
+            or samples.dtype.kind not in "biuf" or not np.all(np.isfinite(samples))):
         raise ValueError("Expected a nonempty, finite, real one-dimensional signal.")
     return samples
 
