@@ -32,9 +32,12 @@ def apply_lowpass_filter(signal_input, cutoff_freq, sample_rate, order=4):
 
 
 def compute_fft(signal_input, sample_rate):
+    """Return the single-sided amplitude spectrum of a finite real signal."""
     x = np.asarray(signal_input)
     if x.ndim != 1 or x.size == 0 or not np.isfinite(sample_rate) or sample_rate <= 0:
         raise ValueError("FFT requires a nonempty 1-D signal and positive sample rate.")
+    if np.iscomplexobj(x) or not np.all(np.isfinite(x)):
+        raise ValueError("FFT requires finite real samples.")
     n = x.size
     magnitude = np.abs(np.fft.rfft(x)) / n
     magnitude[1:] *= 2

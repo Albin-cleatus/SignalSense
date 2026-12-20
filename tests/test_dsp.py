@@ -50,6 +50,11 @@ class DSPTests(unittest.TestCase):
         self.assertEqual(f[np.argmax(a)], 12)
         self.assertAlmostEqual(a[12], 1.0)
 
+    def test_fft_rejects_nonfinite_or_complex_samples(self):
+        for invalid in ([0, np.nan, 1], [0, np.inf, 1], [0, -np.inf, 1], [1 + 2j, 3 + 4j]):
+            with self.subTest(samples=invalid), self.assertRaisesRegex(ValueError, "finite real samples"):
+                compute_fft(invalid, 1000)
+
     def test_seeded_noise_is_reproducible(self):
         x = np.ones(20)
         a = add_noise(x, 0.5, np.random.default_rng(42))
