@@ -50,6 +50,18 @@ class DSPTests(unittest.TestCase):
         self.assertEqual(f[np.argmax(a)], 12)
         self.assertAlmostEqual(a[12], 1.0)
 
+    def test_fft_nyquist_amplitude(self):
+        f, a = compute_fft(2.5 * (-1.0) ** np.arange(100), 100)
+        self.assertEqual(f[-1], 50)
+        self.assertAlmostEqual(a[-1], 2.5)
+        np.testing.assert_allclose(a[:-1], 0, atol=1e-12)
+
+    def test_forward_backward_filter_gain_at_cutoff(self):
+        _, x = generate_signal(20, 1, 10, 1000)
+        y = apply_lowpass_filter(x, 20, 1000, 4)
+        # Exclude edge transients to measure the steady-state magnitude gain.
+        np.testing.assert_allclose(y[1000:-1000], 0.5 * x[1000:-1000], atol=1e-6)
+
     def test_seeded_noise_is_reproducible(self):
         x = np.ones(20)
         a = add_noise(x, 0.5, np.random.default_rng(42))
@@ -66,6 +78,18 @@ class DSPTests(unittest.TestCase):
             add_noise(np.ones(10), float("nan"))
         with self.assertRaises(ValueError):
             compute_fft(np.ones(10), float("nan"))
+        for invalid in (np.zeros((2, 100)), np.array([]), np.array([np.nan]),
+                        np.array([np.inf]), np.array([1 + 2j])):
+            for operation in (lambda x: add_noise(x, 0.1),
+                              lambda x: compute_fft(x, 100),
+                              lambda x: apply_lowpass_filter(x, 10, 100)):
+                with self.subTest(invalid=invalid, operation=operation):
+                    with self.assertRaises(ValueError):
+                        operation(invalid)
+        for order in (0, -1, 1.5, True):
+            with self.subTest(order=order):
+                with self.assertRaises(ValueError):
+                    apply_lowpass_filter(np.ones(100), 10, 100, order)
 
     def test_app_seeded_results(self):
         from pathlib import Path
@@ -81,3 +105,22 @@ class DSPTests(unittest.TestCase):
         self.assertLess(float(first[1]), float(first[0]))
         app.button[0].click().run()
         self.assertEqual(first, [metric.value for metric in app.metric])
+
+    def test_app_preserves_generated_results(self):
+        from pathlib import Path
+        from streamlit.testing.v1 import AppTest
+
+        app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "app.py"), default_timeout=15)
+        app.run()
+        next(c for c in app.checkbox if c.label == "Repeatable noise").set_value(False).run()
+        app.button[0].click().run()
+        first = [metric.value for metric in app.metric]
+        self.assertEqual(len(first), 2)
+        next(c for c in app.checkbox if c.label.startswith("Show full spectrum")).set_value(False).run()
+        self.assertEqual(first, [metric.value for metric in app.metric])
+        next(s for s in app.slider if s.label == "Sample Rate (Hz)").set_value(500).run()
+        self.assertEqual(first, [metric.value for metric in app.metric])
+        self.assertTrue(any("settings have changed" in item.value for item in app.info))
+        app.button[0].click().run()
+        self.assertEqual(len(app.exception), 0)
+        self.assertEqual(len(app.info), 0)

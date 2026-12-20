@@ -37,7 +37,9 @@ On Windows PowerShell, activate the environment with `.venv\Scripts\Activate.ps1
 
 Set the signal frequency to 5 Hz, amplitude to 1, duration to 2 seconds, sample rate to 1000 Hz, noise level to 0.5, filter cutoff to 10 Hz and filter order to 4. Select **Generate & Process Signal**. The clean spectrum should show a peak at 5 Hz; filtering should reduce much of the higher-frequency noise while retaining the low-frequency tone. By default, **Repeatable noise** is enabled with random seed 42. Generating again with the same settings reproduces the noise in the same numerical environment. Disable the option to generate a fresh realization. The RMS error measurements include both residual noise and distortion of the clean signal. The full Nyquist-range spectrum is shown by default; turn it off to focus on the tone and filter cutoff.
 
-Both the signal frequency and filter cutoff must be strictly below half the sample rate. At 100 Hz sampling, the interface limits both integer frequency controls to 49 Hz or lower; increase the sample rate to use a higher frequency. The filter is applied offline in both directions, so it is not a causal real-time filter.
+Both the signal frequency and filter cutoff must be strictly below half the sample rate. At 100 Hz sampling, the interface limits both integer frequency controls to 49 Hz or lower; increase the sample rate to use a higher frequency. The generated measurements and signal plots persist when the spectrum view is changed. The view continues to display the last processed signal until the generation button is selected again.
+
+The filter is applied offline in both directions, so it is not a causal real-time filter. Away from edge transients, its effective magnitude response is the square of the single-pass Butterworth response. At the stated cutoff the amplitude is approximately half the input (−6.02 dB). The FFT uses the complete record with a rectangular window. Frequency resolution is `sample_rate / number_of_samples`; tones between bins can exhibit spectral leakage.
 
 ## Repository contents
 
@@ -61,7 +63,7 @@ Albin Cleatus
 python -m unittest discover -s tests -v
 ```
 
-The single-sided spectrum includes DC and the Nyquist bin (for even-length inputs), with correct amplitude scaling. The low-pass filter uses numerically stable second-order sections. The hosted demo is independent of local test results.
+The single-sided spectrum includes DC and the Nyquist bin (for even-length inputs), with correct amplitude scaling. The low-pass filter uses numerically stable second-order sections. Tests check the steady-state half-amplitude gain at cutoff, the even-length Nyquist bin, odd-length FFT amplitude, finite real-valued input validation, reproducible noise, and Streamlit interactions. The hosted demo is independent of local test results.
 
 ## Maintenance and licensing
 

@@ -3,6 +3,15 @@ import numpy as np
 from scipy import signal
 
 
+def _real_samples(signal_input):
+    samples = np.asarray(signal_input)
+    if (samples.ndim != 1 or not samples.size
+            or not np.issubdtype(samples.dtype, np.number)
+            or np.iscomplexobj(samples) or not np.all(np.isfinite(samples))):
+        raise ValueError("Expected a nonempty, finite, real one-dimensional signal.")
+    return samples
+
+
 def generate_signal(frequency, amplitude, duration, sample_rate):
     if not np.all(np.isfinite([frequency, amplitude, duration, sample_rate])):
         raise ValueError("Signal parameters must be finite.")
@@ -17,9 +26,7 @@ def generate_signal(frequency, amplitude, duration, sample_rate):
 def add_noise(signal_input, noise_level, rng=None):
     if not np.isfinite(noise_level) or noise_level < 0:
         raise ValueError("Noise level must be finite and nonnegative.")
-    samples = np.asarray(signal_input)
-    if samples.ndim != 1:
-        raise ValueError("Noise requires a one-dimensional signal.")
+    samples = _real_samples(signal_input)
     rng = np.random.default_rng() if rng is None else rng
     return samples + rng.normal(0, noise_level, samples.size)
 
@@ -27,14 +34,18 @@ def add_noise(signal_input, noise_level, rng=None):
 def apply_lowpass_filter(signal_input, cutoff_freq, sample_rate, order=4):
     if not np.all(np.isfinite([cutoff_freq, sample_rate])) or not 0 < cutoff_freq < sample_rate / 2:
         raise ValueError("Cutoff frequency must be positive and below Nyquist.")
+    samples = _real_samples(signal_input)
+    if (isinstance(order, (bool, np.bool_)) or not isinstance(order, (int, np.integer))
+            or order < 1):
+        raise ValueError("Filter order must be a positive integer.")
     sos = signal.butter(order, cutoff_freq, fs=sample_rate, output="sos")
-    return signal.sosfiltfilt(sos, signal_input)
+    return signal.sosfiltfilt(sos, samples)
 
 
 def compute_fft(signal_input, sample_rate):
-    x = np.asarray(signal_input)
-    if x.ndim != 1 or x.size == 0 or not np.isfinite(sample_rate) or sample_rate <= 0:
-        raise ValueError("FFT requires a nonempty 1-D signal and positive sample rate.")
+    x = _real_samples(signal_input)
+    if not np.isfinite(sample_rate) or sample_rate <= 0:
+        raise ValueError("FFT requires a finite, positive sample rate.")
     n = x.size
     magnitude = np.abs(np.fft.rfft(x)) / n
     magnitude[1:] *= 2
