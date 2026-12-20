@@ -2,16 +2,17 @@
 
 [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![Python checks](https://github.com/Albin-cleatus/SignalSense/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Albin-cleatus/SignalSense/actions/workflows/ci.yml)
 
-Interactive digital signal processing (DSP) demonstration built with Python, SciPy and Streamlit.
+Interactive digital signal processing (DSP) demonstration built with Python, SciPy and Streamlit. Python 3.11 and 3.12 are tested in CI.
 
 [Live demo](https://signalsense.streamlit.app)
 
 ## What it demonstrates
 
 - Sine-wave generation with configurable amplitude, frequency, duration and sample rate.
-- Additive white Gaussian noise simulation.
+- Additive white Gaussian noise simulation with an optional repeatable random seed.
 - Butterworth low-pass filtering with configurable cutoff and order.
-- Time-domain comparison and FFT magnitude spectra of clean, noisy and filtered signals.
+- Time-domain comparison and FFT magnitude spectra of clean, noisy and filtered signals on shared axes.
+- Numerical RMS error before and after filtering, measured against the clean input.
 
 ## Signal processing pipeline
 
@@ -34,7 +35,7 @@ On Windows PowerShell, activate the environment with `.venv\Scripts\Activate.ps1
 
 ## Example demonstration
 
-Set the signal frequency to 5 Hz, amplitude to 1, duration to 2 seconds, sample rate to 1000 Hz, noise level to 0.5, filter cutoff to 10 Hz and filter order to 4. Select **Generate & Process Signal**. The clean spectrum should show a peak at 5 Hz; filtering should reduce much of the higher-frequency noise while retaining the low-frequency tone. Exact noisy traces vary because each run generates fresh random noise.
+Set the signal frequency to 5 Hz, amplitude to 1, duration to 2 seconds, sample rate to 1000 Hz, noise level to 0.5, filter cutoff to 10 Hz and filter order to 4. Select **Generate & Process Signal**. The clean spectrum should show a peak at 5 Hz; filtering should reduce much of the higher-frequency noise while retaining the low-frequency tone. By default, **Repeatable noise** is enabled with random seed 42. Generating again with the same settings reproduces the noise in the same numerical environment. Disable the option to generate a fresh realization. The RMS error measurements include both residual noise and distortion of the clean signal. The full Nyquist-range spectrum is shown by default; turn it off to focus on the tone and filter cutoff.
 
 Both the signal frequency and filter cutoff must be strictly below half the sample rate. At 100 Hz sampling, the interface limits both integer frequency controls to 49 Hz or lower; increase the sample rate to use a higher frequency. The filter is applied offline in both directions, so it is not a causal real-time filter.
 
