@@ -68,6 +68,30 @@ class DSPTests(unittest.TestCase):
         self.assertAlmostEqual(a[-1], 2.5)
         np.testing.assert_allclose(a[:-1], 0, atol=1e-12)
 
+    def test_fft_scaled_finite_amplitudes(self):
+        for level in (1e-300, np.finfo(float).max / 2):
+            with self.subTest(level=level), np.errstate(over="raise", invalid="raise"):
+                _, dc = compute_fft(np.full(64, level), 64)
+                self.assertEqual(dc[0], level)
+                np.testing.assert_array_equal(dc[1:], 0)
+                _, nyquist = compute_fft(level * (-1.) ** np.arange(64), 64)
+                self.assertEqual(nyquist[-1], level)
+                np.testing.assert_array_equal(nyquist[:-1], 0)
+        integer_min = np.iinfo(np.int64).min
+        _, magnitude = compute_fft(np.full(8, integer_min, dtype=np.int64), 8)
+        self.assertEqual(magnitude[0], abs(float(integer_min)))
+
+    def test_fft_rejects_unrepresentable_amplitude(self):
+        # A square wave's fundamental can exceed its peak sample magnitude.
+        square = np.tile([1., 1., -1., -1.], 4) * np.finfo(float).max
+        with self.assertRaisesRegex(ValueError, "representable numerical range"):
+            compute_fft(square, 16)
+
+    def test_fft_frequency_grid_avoids_inverse_overflow(self):
+        rate = 1e-320
+        f, _ = compute_fft(np.ones(4), rate)
+        np.testing.assert_array_equal(f, [0, rate / 4, rate / 2])
+
     def test_forward_backward_filter_gain_at_cutoff(self):
         _, x = generate_signal(20, 1, 10, 1000)
         y = apply_lowpass_filter(x, 20, 1000, 4)
