@@ -47,8 +47,18 @@ def compute_fft(signal_input, sample_rate):
     if not np.isfinite(sample_rate) or sample_rate <= 0:
         raise ValueError("FFT requires a finite, positive sample rate.")
     n = x.size
-    magnitude = np.abs(np.fft.rfft(x)) / n
+    # Convert integers before abs (the most negative signed integer otherwise
+    # overflows), and scale before the transform so its internal sums cannot
+    # overflow even when the final normalized spectrum is representable.
+    x = x.astype(np.result_type(x.dtype, np.float64), copy=False)
+    scale = np.max(np.abs(x))
+    normalized = x / scale if scale != 0 else x
+    magnitude = np.abs(np.fft.rfft(normalized)) / n
     magnitude[1:] *= 2
     if n % 2 == 0:
         magnitude[-1] /= 2
-    return np.fft.rfftfreq(n, 1 / sample_rate), magnitude
+    with np.errstate(over="ignore", invalid="ignore"):
+        magnitude *= scale
+    if not np.all(np.isfinite(magnitude)):
+        raise ValueError("FFT amplitude exceeds the representable numerical range.")
+    return np.fft.rfftfreq(n) * sample_rate, magnitude
