@@ -53,6 +53,14 @@ The filter is applied offline in both directions, so it is not a causal real-tim
 
 The demonstration uses synthetic signals. The filter cutoff must be below the Nyquist frequency. No hardware implementation or measured hardware performance is claimed.
 
+## FPGA validation boundary
+
+SignalSense's configurable, offline forward-backward Butterworth filter is not a streaming fixed-point RTL design. Its zero-phase response relies on an entire input record and a backward filtering pass. The current Python application therefore remains a software DSP reference; it is not programmed onto an FPGA.
+
+For a dedicated hardware DSP demonstration on the available Digilent Basys 3 (Artix-7 XC7A35T), use the separate [fixed-point FIR RTL project](https://github.com/Albin-cleatus/fixed-point-fir-rtl) and its [Basys 3 bring-up guide](https://github.com/Albin-cleatus/fixed-point-fir-rtl/blob/main/docs/basys3-bringup.md). That repository implements a causal, four-tap Q1.15 FIR, a 4,096-vector self-test and a board-specific Vivado flow. RTL simulation and Artix-7 technology mapping passed in its [FPGA CI run](https://github.com/Albin-cleatus/fixed-point-fir-rtl/actions/runs/50781256545); physical Basys 3 testing and Vivado timing closure remain pending.
+
+The FIR hardware is not mathematically equivalent to SignalSense's Butterworth filter. A future direct hardware version would need its own specification for fixed-point second-order sections, coefficient quantization, overflow behavior, finite precision and latency, plus a golden-model regression; reproducing the current offline zero-phase response would additionally require bidirectional record processing and boundary handling.
+
 ## Author
 
 Albin Cleatus
